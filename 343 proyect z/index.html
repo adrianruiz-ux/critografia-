@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cifra de Hill - Sistema Completo de Criptografia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #667eea;
+            --primary-dark: #5a6fd8;
+            --secondary: #764ba2;
+            --accent: #f093fb;
+            --success: #4cd964;
+            --danger: #ff3b30;
+            --warning: #ffcc00;
+            --info: #5ac8fa;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --matrix: #00ff88;
+            --text-dark: #2c3e50;
+            --text-light: #ecf0f1;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark) 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: var(--text-light);
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Cabeçalho */
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 20px;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header h1 {
+            font-size: clamp(2em, 5vw, 3.5em);
+            font-weight: 800;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, white, #e0e0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .header p {
+            font-size: clamp(1em, 3vw, 1.3em);
+            opacity: 0.9;
+        }
+        
+        .mobile-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .mobile-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .mobile-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        /* Rodapé */
+        .footer {
+            text-align: center;
+            padding: 25px 0;
+            margin-top: 35px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+        
+        .credits {
+            margin-top: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .credits strong {
+            color: var(--accent);
+        }
+        
+        /* Navegação */
+        .nav-tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        
+        .tab-btn {
+            flex: 1;
+            padding: 12px 15px;
+            background: transparent;
+            border: none;
+            color: var(--text-light);
+            font-size: clamp(14px, 2vw, 16px);
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            min-width: 120px;
+        }
+        
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* Conteúdo das Abas */
+        .tab-content {
+            display: none;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Seções */
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-size: clamp(1.5em, 4vw, 2em);
+            color: var(--accent);
+            margin-bottom: 20px;
+            border-bottom: 2px solid rgba(240, 147, 251, 0.3);
+            padding-bottom: 10px;
+        }
+        
+        /* Cards */
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-2px);
+        }
+        
+        /* Entrada de Matriz */
+        .matrix-input {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            max-width: 250px;
+            margin: 15px 0;
+        }
+        
+        .matrix-input input {
+            padding: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            text-align: center;
+            font-size: 16px;
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--matrix);
+            transition: all 0.3s ease;
+        }
+        
+        .matrix-input input:focus {
+            border-color: var(--primary);
+            background: rgba(102, 126, 234, 0.1);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+            outline: none;
+        }
+        
+        /* Botões */
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 140px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--success) 0%, #2ecc71 100%);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--danger) 0%, #c0392b 100%);
+            color: white;
+        }
+        
+        .btn-info {
+            background: linear-gradient(135deg, var(--info) 0%, #007aff 100%);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning) 0%, #ff9500 100%);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Resultados */
+        .result-box {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            padding: 18px;
+            border-radius: 15px;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            margin: 15px 0;
+            word-break: break-word;
+        }
+        
+        .final-result {
+            background: linear-gradient(135deg, var(--success) 0%, #27ae60 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 15px;
+            font-size: clamp(1.2em, 3vw, 1.5em);
+            font-weight: bold;
+            margin-top: 20px;
+        }
+        
+        /* Processo */
+        .step {
+            background: rgba(255, 255, 255, 0.08);
+            margin: 15px 0;
+            padding: 18px;
+            border-radius: 12px;
+            border-left: 5px solid var(--primary);
+        }
+        
+        .vector-operation {
+            background: rgba(0, 255, 136, 0.1);
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            color: var(--matrix);
+            font-size: clamp(12px, 2.5vw, 14px);
+            overflow-x: auto;
+        }
+        
+        .calculation-step {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 3px solid var(--info);
+            overflow-x: auto;
+        }
+        
+        /* Tabela */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: clamp(12px, 2vw, 14px);
+        }
+        
+        .table th, .table td {
+            padding: 10px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .table th {
+            background: rgba(102, 126, 234, 0.3);
+            font-weight: bold;
+        }
+        
+        /* Grade de Criptografias */
+        .crypto-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 18px;
+            margin: 20px 0;
+        }
+        
+        .crypto-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .crypto-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .crypto-card h4 {
+            color: var(--accent);
+            margin-bottom: 10px;
+            font-size: clamp(16px, 3vw, 18px);
+        }
+        
+        /* Utilitários */
+        .matrix-display {
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 10px;
+            border-radius: 8px;
+            display: inline-block;
+            margin: 5px 0;
+            border: 1px solid var(--primary);
+            color: var(--matrix);
+            font-size: clamp(12px, 2.5vw, 14px);
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--text-light);
+            margin: 8px 0;
+            font-size: 16px;
+        }
+        
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        
+        label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: block;
+            font-size: clamp(14px, 2.5vw, 16px);
+        }
+        
+        /* Modal de Download */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, var(--dark) 0%, #16213e 100%);
+            padding: 25px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            border: 2px solid var(--primary);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal h3 {
+            color: var(--accent);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .modal-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .modal-option {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .modal-option:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .close-modal {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+        
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header {
+                padding: 20px 0;
+                border-radius: 15px;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .tab-btn {
+                min-width: 100%;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                min-width: 100%;
+            }
+            
+            .crypto-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                flex-direction: column;
+            }
+            
+            .matrix-input {
+                max-width: 100%;
+            }
+            
+            .table {
+                font-size: 12px;
+            }
+            
+            .table th, .table td {
+                padding: 8px 5px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header {
+                padding: 15px 0;
+            }
+            
+            .tab-content {
+                padding: 15px;
+                border-radius: 15px;
+            }
+            
+            .card {
+                padding: 15px;
+            }
+            
+            .mobile-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .mobile-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+        
+        /* Estilos para impressão */
+        @media print {
+            .nav-tabs, .mobile-controls, .btn {
+                display: none;
+            }
+            
+            .tab-content {
+                display: block !important;
+                background: white;
+                color: black;
+            }
+            
+            body {
+                background: white;
+                color: black;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Cabeçalho -->
+        <div class="header">
+            <h1>
+                🔐 CIFRA DE HILL
+                <span class="ares-logo">🛡️</span>
+            </h1>
+            <p>Sistema de Criptografia e Educação em Segurança</p>
+            
+            <div class="mobile-controls">
+                <button class="mobile-btn" onclick="mostrarModalDownload()">
+                    📥 Baixar Sistema
+                </button>
+                <button class="mobile-btn" onclick="imprimirPagina()">
+                    🖨️ Imprimir
+                </button>
+                <button class="mobile-btn" onclick="compartilharSistema()">
+                    📤 Compartilhar
+                </button>
+            </div>
+        </div>
+        
+        <!-- Navegação por Abas -->
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="abrirAba('aba-criptografar')">🔒 Criptografar</button>
+            <button class="tab-btn" onclick="abrirAba('aba-descriptografar')">🔓 Descriptografar</button>
+            <button class="tab-btn" onclick="abrirAba('aba-tutorial')">📚 Tutorial</button>
+            <button class="tab-btn" onclick="abrirAba('aba-historia')">📖 História</button>
+            <button class="tab-btn" onclick="abrirAba('aba-outras-criptografias')">🔐 Outras</button>
+            <button class="tab-btn" onclick="abrirAba('aba-calculadora')">🧮 Calculadora</button>
+        </div>
+        
+        <!-- ABA: CRIPTOGRAFAR -->
+        <div id="aba-criptografar" class="tab-content active">
+            <div class="section">
+                <h2 class="section-title">🔒 Criptografia com Cifra de Hill</h2>
+                
+                <div class="card">
+                    <h3>Configuração da Criptografia</h3>
+                    <label>Texto para criptografar:</label>
+                    <textarea id="texto-criptografar" placeholder="Digite o texto para criptografar...">MATEMATICA</textarea>
+                    
+                    <label>Matriz Chave K (2x2):</label>
+                    <div class="matrix-input">
+                        <input type="number" id="criptografar-a11" value="3" placeholder="a11">
+                        <input type="number" id="criptografar-a12" value="3" placeholder="a12">
+                        <input type="number" id="criptografar-a21" value="2" placeholder="a21">
+                        <input type="number" id="criptografar-a22" value="5" placeholder="a22">
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="criptografarTexto()">🔒 Criptografar Texto</button>
+                        <button class="btn btn-info" onclick="limparCriptografia()">🗑️ Limpar</button>
+                        <button class="btn btn-warning" onclick="copiarResultado('resultado-criptografia')">📋 Copiar Resultado</button>
+                    </div>
+                </div>
+                
+                <div class="result-box">
+                    <h3>Resultado da Criptografia</h3>
+                    <div id="resultado-criptografia">Aguardando criptografia...</div>
+                </div>
+                
+                <div class="card">
+                    <h3>Processo Completo de Criptografia</h3>
+                    <div id="processo-criptografia"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ABA: DESCRIPTOGRAFAR -->
+        <div id="aba-descriptografar" class="tab-content">
+            <div class="section">
+                <h2 class="section-title">🔓 Descriptografia com Cifra de Hill</h2>
+                
+                <div class="card">
+                    <h3>Configuração da Descriptografia</h3>
+                    <label>Texto para descriptografar:</label>
+                    <textarea id="texto-descriptografar" placeholder="Digite o texto cifrado...">PEWMPEIGLK</textarea>
+                    
+                    <label>Matriz Inversa K⁻¹ (2x2):</label>
+                    <div class="matrix-input">
+                        <input type="number" id="descriptografar-a11" value="15" placeholder="a11">
+                        <input type="number" id="descriptografar-a12" value="17" placeholder="a12">
+                        <input type="number" id="descriptografar-a21" value="20" placeholder="a21">
+                        <input type="number" id="descriptografar-a22" value="9" placeholder="a22">
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button class="btn btn-secondary" onclick="descriptografarTexto()">🔓 Descriptografar Texto</button>
+                        <button class="btn btn-info" onclick="limparDescriptografia()">🗑️ Limpar</button>
+                        <button class="btn btn-warning" onclick="copiarResultado('resultado-descriptografia')">📋 Copiar Resultado</button>
+                    </div>
+                </div>
+                
+                <div class="result-box">
+                    <h3>Resultado da Descriptografia</h3>
+                    <div id="resultado-descriptografia">Aguardando descriptografia...</div>
+                </div>
+                
+                <div class="card">
+                    <h3>Processo Completo de Descriptografia</h3>
+                    <div id="processo-descriptografia"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ABA: TUTORIAL COMPLETO -->
+        <div id="aba-tutorial" class="tab-content">
+            <div class="section">
+                <h2 class="section-title">📚 Tutorial Completo da Cifra de Hill</h2>
+                
+                <div class="card">
+                    <h3>🎯 O que é a Cifra de Hill?</h3>
+                    <p>A <strong>Cifra de Hill</strong> é um método de criptografia polialfabética inventado por Lester S. Hill em 1929. Ela utiliza <strong>álgebra linear</strong> e <strong>multiplicação de matrizes</strong> para transformar o texto.</p>
+                </div>
+                
+                <div class="card">
+                    <h3>🔢 Tabela de Equivalência</h3>
+                    <table class="table">
+                        <tr><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th><th>I</th><th>J</th><th>K</th><th>L</th><th>M</th></tr>
+                        <tr><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td></tr>
+                        <tr><th>N</th><th>O</th><th>P</th><th>Q</th><th>R</th><th>S</th><th>T</th><th>U</th><th>V</th><th>W</th><th>X</th><th>Y</th><th>Z</th></tr>
+                        <tr><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td><td>25</td><td>26</td></tr>
+                    </table>
+                </div>
+                
+                <div class="card">
+                    <h3>📝 Processo de Criptografia</h3>
+                    <div class="step">
+                        <h4>Passo 1: Preparar o Texto</h4>
+                        <p>• Converter para maiúsculas</p>
+                        <p>• Remover caracteres especiais</p>
+                        <p>• Adicionar 'X' se número de letras for ímpar</p>
+                    </div>
+                    
+                    <div class="step">
+                        <h4>Passo 2: Dividir em Pares</h4>
+                        <p>Exemplo: "MATEMATICA" → "MA" "TE" "MA" "TI" "CA"</p>
+                    </div>
+                    
+                    <div class="step">
+                        <h4>Passo 3: Converter para Vetores</h4>
+                        <p>Usando a tabela de equivalência:</p>
+                        <p>"MA" → [13, 1]</p>
+                        <p>"TE" → [20, 5]</p>
+                    </div>
+                    
+                    <div class="step">
+                        <h4>Passo 4: Multiplicação por Matriz</h4>
+                        <p>Para cada vetor V: C = K × V (mod 26)</p>
+                        <div class="vector-operation">
+                            K × V = [k₁₁·v₁ + k₁₂·v₂, k₂₁·v₁ + k₂₂·v₂] mod 26
+                        </div>
+                    </div>
+                    
+                    <div class="step">
+                        <h4>Passo 5: Converter para Letras</h4>
+                        <p>Usar a tabela inversa para converter números em letras</p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>🔍 Processo de Descriptografia</h3>
+                    <p>Para descriptografar, usa-se a <strong>matriz inversa</strong> K⁻¹:</p>
+                    <div class="vector-operation">
+                        V = K⁻¹ × C (mod 26)
+                    </div>
+                    <p>A matriz inversa deve satisfazer: K × K⁻¹ = I (matriz identidade)</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ABA: HISTÓRIA -->
+        <div id="aba-historia" class="tab-content">
+            <div class="section">
+                <h2 class="section-title">📖 História da Criptografia</h2>
+                
+                <div class="card">
+                    <h3>🧩 Cifra de Hill (1929)</h3>
+                    <p><strong>Inventor:</strong> Lester S. Hill</p>
+                    <p><strong>Período:</strong> Século XX</p>
+                    <p><strong>Contribuição:</strong> Primeira cifra polialfabética que usou álgebra linear</p>
+                    <p><strong>Importância:</strong> Revolucionou a criptografia ao introduzir conceitos matemáticos avançados</p>
+                </div>
+                
+                <div class="card">
+                    <h3>🕰️ Linha do Tempo da Criptografia</h3>
+                    <div class="step">
+                        <h4>📜 Cifra de César (100 a.C.)</h4>
+                        <p>• Cifra de substituição simples</p>
+                        <p>• Deslocamento fixo de letras</p>
+                    </div>
+                    
+                    <div class="step">
+                        <h4>🔡 Cifra de Vigenère (1586)</h4>
+                        <p>• Cifra polialfabética</p>
+                        <p>• Usa uma palavra-chave para deslocamento variável</p>
+                    </div>
+                    
+                    <div class="step">
+                        <h4>🎯 Cifra de Hill (1929)</h4>
+                        <p>• Baseada em álgebra linear</p>
+                        <p>• Usa multiplicação de matrizes</p>
+                    </div>
+                    
+                    <div class="step">
+                        <h4>⚡ Enigma (Segunda Guerra Mundial)</h4>
+                        <p>• Máquina de criptografia eletromecânica</p>
+                        <p>• Decifrada por Alan Turing</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ABA: OUTRAS CRIPTOGRAFIAS -->
+        <div id="aba-outras-criptografias" class="tab-content">
+            <div class="section">
+                <h2 class="section-title">🔐 Outros Sistemas de Criptografia</h2>
+                
+                <div class="crypto-grid">
+                    <div class="crypto-card">
+                        <h4>🔡 Cifra de César</h4>
+                        <p><strong>Tipo:</strong> Substituição simples</p>
+                        <p><strong>Segurança:</strong> Baixa</p>
+                        <p><strong>Uso:</strong> Deslocamento fixo de letras</p>
+                    </div>
+                    
+                    <div class="crypto-card">
+                        <h4>🎯 Cifra de Vigenère</h4>
+                        <p><strong>Tipo:</strong> Polialfabética</p>
+                        <p><strong>Segurança:</strong> Média</p>
+                        <p><strong>Uso:</strong> Palavra-chave para deslocamento</p>
+                    </div>
+                    
+                    <div class="crypto-card">
+                        <h4>🔐 RSA</h4>
+                        <p><strong>Tipo:</strong> Criptografia assimétrica</p>
+                        <p><strong>Segurança:</strong> Alta</p>
+                        <p><strong>Uso:</strong> Chaves pública e privada</p>
+                    </div>
+                    
+                    <div class="crypto-card">
+                        <h4>🔒 AES</h4>
+                        <p><strong>Tipo:</strong> Cifra de bloco</p>
+                        <p><strong>Segurança:</strong> Muito alta</p>
+                        <p><strong>Uso:</strong> Padrão atual para segurança</p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>📊 Comparação de Criptografias</h3>
+                    <table class="table">
+                        <tr>
+                            <th>Criptografia</th>
+                            <th>Tipo</th>
+                            <th>Segurança</th>
+                            <th>Ano</th>
+                        </tr>
+                        <tr>
+                            <td>Cifra de César</td>
+                            <td>Substituição</td>
+                            <td>⭐</td>
+                            <td>100 a.C.</td>
+                        </tr>
+                        <tr>
+                            <td>Cifra de Vigenère</td>
+                            <td>Polialfabética</td>
+                            <td>⭐⭐</td>
+                            <td>1586</td>
+                        </tr>
+                        <tr>
+                            <td>Cifra de Hill</td>
+                            <td>Matricial</td>
+                            <td>⭐⭐⭐</td>
+                            <td>1929</td>
+                        </tr>
+                        <tr>
+                            <td>RSA</td>
+                            <td>Assimétrica</td>
+                            <td>⭐⭐⭐⭐⭐</td>
+                            <td>1977</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ABA: CALCULADORA -->
+        <div id="aba-calculadora" class="tab-content">
+            <div class="section">
+                <h2 class="section-title">🧮 Calculadora Matemática</h2>
+                
+                <div class="card">
+                    <h3>🔢 Calculadora de Matriz Inversa</h3>
+                    <label>Matriz 2x2:</label>
+                    <div class="matrix-input">
+                        <input type="number" id="calcular-a11" value="3" placeholder="a11">
+                        <input type="number" id="calcular-a12" value="3" placeholder="a12">
+                        <input type="number" id="calcular-a21" value="2" placeholder="a21">
+                        <input type="number" id="calcular-a22" value="5" placeholder="a22">
+                    </div>
+                    
+                    <button class="btn btn-info" onclick="calcularInversa()">Calcular Matriz Inversa</button>
+                    
+                    <div class="result-box">
+                        <h4>Resultado:</h4>
+                        <div id="resultado-inversa">Aguardando cálculo...</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>📐 Operações com Matrizes</h3>
+                    <div class="btn-group">
+                        <button class="btn" onclick="mostrarOperacoesMatriz()">Multiplicação</button>
+                        <button class="btn" onclick="mostrarDeterminante()">Determinante</button>
+                        <button class="btn" onclick="mostrarMod26()">Módulo 26</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Modal de Download -->
+        <div id="modal-download" class="modal">
+            <div class="modal-content">
+                <h3>📥 Baixar Sistema Cifra de Hill</h3>
+                <p>Escolha uma opção de download:</p>
+                
+                <div class="modal-options">
+                    <div class="modal-option" onclick="baixarComoHTML()">
+                        <strong>📄 HTML Completo</strong>
+                        <p>Baixe como arquivo HTML para usar offline</p>
+                    </div>
+                    
+                    <div class="modal-option" onclick="baixarComoTXT()">
+                        <strong>📝 Texto com Instruções</strong>
+                        <p>Guia completo em formato de texto</p>
+                    </div>
+                    
+                    <div class="modal-option" onclick="baixarExemplos()">
+                        <strong>📚 Exemplos Práticos</strong>
+                        <p>Coleção de exemplos para praticar</p>
+                    </div>
+                </div>
+                
+                <button class="close-modal" onclick="fecharModal()">Fechar</button>
+            </div>
+        </div>
+        
+        <!-- Rodapé -->
+        <div class="footer">
+            <p>© 2025 Sistema de Criptografia Cifra de Hill</p>
+            <div class="credits">
+                <p><strong>Desenvolvido por:</strong> Adrian A. (Programador Principal)</p>
+                <p><strong>Integrantes do grupo:</strong> Julya B., Abrahan G.</p>
+                <p><strong>Para o professor:</strong> Lenin</p>
+                <p><strong>Projeto educacional:</strong> Sistema Completo de Criptografia</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sistema de Abas
+        function abrirAba(nomeAba) {
+            // Esconder todas as abas
+            const abas = document.getElementsByClassName('tab-content');
+            for (let aba of abas) {
+                aba.classList.remove('active');
+            }
+            
+            // Remover active de todos os botões
+            const botoesAba = document.getElementsByClassName('tab-btn');
+            for (let botao of botoesAba) {
+                botao.classList.remove('active');
+            }
+            
+            // Mostrar aba selecionada
+            document.getElementById(nomeAba).classList.add('active');
+            event.currentTarget.classList.add('active');
+            
+            // Em dispositivos móveis, rolar para o topo da aba
+            if (window.innerWidth <= 768) {
+                document.getElementById(nomeAba).scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Tabela de equivalência
+        const charParaNum = {
+            'A': 1, 'B': 2, 'C': 3, 'D': 4, 'E': 5, 'F': 6, 'G': 7, 'H': 8, 'I': 9, 'J': 10,
+            'K': 11, 'L': 12, 'M': 13, 'N': 14, 'O': 15, 'P': 16, 'Q': 17, 'R': 18, 'S': 19,
+            'T': 20, 'U': 21, 'V': 22, 'W': 23, 'X': 24, 'Y': 25, 'Z': 26
+        };
+
+        const numParaChar = Object.fromEntries(
+            Object.entries(charParaNum).map(([chave, valor]) => [valor, chave])
+        );
+
+        // Funções de utilidade
+        function mod26(n) {
+            let resultado = n % 26;
+            if (resultado <= 0) resultado += 26;
+            return resultado;
+        }
+
+        function multiplicarMatriz(matriz, vetor) {
+            const resultado = [
+                matriz[0][0] * vetor[0] + matriz[0][1] * vetor[1],
+                matriz[1][0] * vetor[0] + matriz[1][1] * vetor[1]
+            ];
+            
+            return [mod26(resultado[0]), mod26(resultado[1])];
+        }
+
+        // CRIPTOGRAFAR
+        function criptografarTexto() {
+            const texto = document.getElementById('texto-criptografar').value.toUpperCase();
+            const matriz = [
+                [parseInt(document.getElementById('criptografar-a11').value), parseInt(document.getElementById('criptografar-a12').value)],
+                [parseInt(document.getElementById('criptografar-a21').value), parseInt(document.getElementById('criptografar-a22').value)]
+            ];
+            
+            let textoLimpo = texto.replace(/[^A-Z]/g, '');
+            if (textoLimpo.length % 2 !== 0) textoLimpo += 'X';
+            
+            let resultadoCriptografado = '';
+            let processoHTML = '<h4>Processo Completo de Criptografia:</h4>';
+            
+            processoHTML += `<div class="calculation-step">
+                <strong>Passo 1: Texto original:</strong> ${texto}<br>
+                <strong>Passo 2: Texto limpo:</strong> ${textoLimpo}<br>
+                <strong>Passo 3: Matriz chave K:</strong><br>
+                <div class="matrix-display">
+                    [ ${matriz[0][0]} ${matriz[0][1]} ]<br>
+                    [ ${matriz[1][0]} ${matriz[1][1]} ]
+                </div>
+            </div>`;
+            
+            const pares = textoLimpo.match(/.{1,2}/g);
+            
+            pares.forEach((par, indice) => {
+                const vetor = [charParaNum[par[0]], charParaNum[par[1]]];
+                const vetorResultado = multiplicarMatriz(matriz, vetor);
+                const parResultado = numParaChar[vetorResultado[0]] + numParaChar[vetorResultado[1]];
+                resultadoCriptografado += parResultado;
+                
+                processoHTML += `
+                    <div class="calculation-step">
+                        <strong>Par ${indice + 1}: ${par}</strong><br>
+                        <strong>Conversão para números:</strong> ${par[0]} = ${vetor[0]}, ${par[1]} = ${vetor[1]} → Vetor = [${vetor[0]}, ${vetor[1]}]<br>
+                        <strong>Multiplicação matricial:</strong><br>
+                        <div class="vector-operation">
+                            [${matriz[0][0]} ${matriz[0][1]}] × [${vetor[0]}] = ${matriz[0][0]}×${vetor[0]} + ${matriz[0][1]}×${vetor[1]} = ${matriz[0][0]*vetor[0] + matriz[0][1]*vetor[1]}<br>
+                            [${matriz[1][0]} ${matriz[1][1]}]   [${vetor[1]}]   ${matriz[1][0]}×${vetor[0]} + ${matriz[1][1]}×${vetor[1]} = ${matriz[1][0]*vetor[0] + matriz[1][1]*vetor[1]}
+                        </div>
+                        <strong>Aplicando módulo 26:</strong><br>
+                        ${matriz[0][0]*vetor[0] + matriz[0][1]*vetor[1]} mod 26 = ${vetorResultado[0]} → ${numParaChar[vetorResultado[0]]}<br>
+                        ${matriz[1][0]*vetor[0] + matriz[1][1]*vetor[1]} mod 26 = ${vetorResultado[1]} → ${numParaChar[vetorResultado[1]]}<br>
+                        <strong>Resultado:</strong> ${par} → ${parResultado}
+                    </div>
+                `;
+            });
+            
+            processoHTML += `<div class="calculation-step">
+                <strong>Resultado final da criptografia:</strong> ${resultadoCriptografado}
+            </div>`;
+            
+            document.getElementById('resultado-criptografia').textContent = resultadoCriptografado;
+            document.getElementById('processo-criptografia').innerHTML = processoHTML;
+        }
+
+        function limparCriptografia() {
+            document.getElementById('texto-criptografar').value = '';
+            document.getElementById('resultado-criptografia').textContent = 'Aguardando criptografia...';
+            document.getElementById('processo-criptografia').innerHTML = '';
+        }
+
+        // DESCRIPTOGRAFAR
+        function descriptografarTexto() {
+            const texto = document.getElementById('texto-descriptografar').value.toUpperCase();
+            const matriz = [
+                [parseInt(document.getElementById('descriptografar-a11').value), parseInt(document.getElementById('descriptografar-a12').value)],
+                [parseInt(document.getElementById('descriptografar-a21').value), parseInt(document.getElementById('descriptografar-a22').value)]
+            ];
+            
+            let textoLimpo = texto.replace(/[^A-Z]/g, '');
+            if (textoLimpo.length % 2 !== 0) textoLimpo += 'X';
+            
+            let resultadoDescriptografado = '';
+            let processoHTML = '<h4>Processo Completo de Descriptografia:</h4>';
+            
+            processoHTML += `<div class="calculation-step">
+                <strong>Passo 1: Texto cifrado:</strong> ${texto}<br>
+                <strong>Passo 2: Texto limpo:</strong> ${textoLimpo}<br>
+                <strong>Passo 3: Matriz inversa K⁻¹:</strong><br>
+                <div class="matrix-display">
+                    [ ${matriz[0][0]} ${matriz[0][1]} ]<br>
+                    [ ${matriz[1][0]} ${matriz[1][1]} ]
+                </div>
+            </div>`;
+            
+            const pares = textoLimpo.match(/.{1,2}/g);
+            
+            pares.forEach((par, indice) => {
+                const vetor = [charParaNum[par[0]], charParaNum[par[1]]];
+                const vetorResultado = multiplicarMatriz(matriz, vetor);
+                const parResultado = numParaChar[vetorResultado[0]] + numParaChar[vetorResultado[1]];
+                resultadoDescriptografado += parResultado;
+                
+                processoHTML += `
+                    <div class="calculation-step">
+                        <strong>Par ${indice + 1}: ${par}</strong><br>
+                        <strong>Conversão para números:</strong> ${par[0]} = ${vetor[0]}, ${par[1]} = ${vetor[1]} → Vetor = [${vetor[0]}, ${vetor[1]}]<br>
+                        <strong>Multiplicação matricial:</strong><br>
+                        <div class="vector-operation">
+                            [${matriz[0][0]} ${matriz[0][1]}] × [${vetor[0]}] = ${matriz[0][0]}×${vetor[0]} + ${matriz[0][1]}×${vetor[1]} = ${matriz[0][0]*vetor[0] + matriz[0][1]*vetor[1]}<br>
+                            [${matriz[1][0]} ${matriz[1][1]}]   [${vetor[1]}]   ${matriz[1][0]}×${vetor[0]} + ${matriz[1][1]}×${vetor[1]} = ${matriz[1][0]*vetor[0] + matriz[1][1]*vetor[1]}
+                        </div>
+                        <strong>Aplicando módulo 26:</strong><br>
+                        ${matriz[0][0]*vetor[0] + matriz[0][1]*vetor[1]} mod 26 = ${vetorResultado[0]} → ${numParaChar[vetorResultado[0]]}<br>
+                        ${matriz[1][0]*vetor[0] + matriz[1][1]*vetor[1]} mod 26 = ${vetorResultado[1]} → ${numParaChar[vetorResultado[1]]}<br>
+                        <strong>Resultado:</strong> ${par} → ${parResultado}
+                    </div>
+                `;
+            });
+            
+            processoHTML += `<div class="calculation-step">
+                <strong>Resultado final da descriptografia:</strong> ${resultadoDescriptografado}
+            </div>`;
+            
+            document.getElementById('resultado-descriptografia').textContent = resultadoDescriptografado;
+            document.getElementById('processo-descriptografia').innerHTML = processoHTML;
+        }
+
+        function limparDescriptografia() {
+            document.getElementById('texto-descriptografar').value = '';
+            document.getElementById('resultado-descriptografia').textContent = 'Aguardando descriptografia...';
+            document.getElementById('processo-descriptografia').innerHTML = '';
+        }
+
+        // CALCULADORA
+        function calcularInversa() {
+            const a = parseInt(document.getElementById('calcular-a11').value);
+            const b = parseInt(document.getElementById('calcular-a12').value);
+            const c = parseInt(document.getElementById('calcular-a21').value);
+            const d = parseInt(document.getElementById('calcular-a22').value);
+            
+            const det = a * d - b * c;
+            const detInv = inversoMod(det, 26);
+            
+            if (detInv === null) {
+                document.getElementById('resultado-inversa').innerHTML = 
+                    '<span style="color: var(--danger)">Matriz não é invertível módulo 26</span>';
+                return;
+            }
+            
+            const inversa = [
+                [mod26(d * detInv), mod26(-b * detInv)],
+                [mod26(-c * detInv), mod26(a * detInv)]
+            ];
+            
+            document.getElementById('resultado-inversa').innerHTML = `
+                <div class="matrix-display">
+                    K⁻¹ = [ ${inversa[0][0]} ${inversa[0][1]} ]<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ ${inversa[1][0]} ${inversa[1][1]} ]
+                </div>
+                <p>Determinante: ${det}</p>
+                <p>Inverso do determinante: ${detInv}</p>
+            `;
+        }
+
+        function inversoMod(a, m) {
+            for (let x = 1; x < m; x++) {
+                if ((a * x) % m === 1) {
+                    return x;
+                }
+            }
+            return null;
+        }
+
+        // Funções de utilidade para móvel
+        function copiarResultado(id) {
+            const texto = document.getElementById(id).textContent;
+            navigator.clipboard.writeText(texto).then(() => {
+                alert('Resultado copiado para a área de transferência!');
+            });
+        }
+
+        function mostrarModalDownload() {
+            document.getElementById('modal-download').style.display = 'flex';
+        }
+
+        function fecharModal() {
+            document.getElementById('modal-download').style.display = 'none';
+        }
+
+        function baixarComoHTML() {
+            const elemento = document.documentElement.outerHTML;
+            const blob = new Blob([elemento], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'sistema-cifra-de-hill.html';
+            a.click();
+            URL.revokeObjectURL(url);
+            fecharModal();
+        }
+
+        function baixarComoTXT() {
+            const conteudo = `
+SISTEMA CIFRA DE HILL - GUIA COMPLETO
+
+DESCRIÇÃO:
+Sistema completo para criptografia e descriptografia usando a Cifra de Hill,
+desenvolvido para fins educacionais.
+
+FUNCIONALIDADES:
+- Criptografia de texto com matriz 2x2
+- Descriptografia com matriz inversa
+- Tutorial completo passo a passo
+- Calculadora de matriz inversa
+- Comparação com outras cifras
+
+INSTRUÇÕES DE USO:
+
+1. CRIPTOGRAFIA:
+   - Digite o texto a ser criptografado
+   - Configure a matriz chave 2x2
+   - Clique em "Criptografar Texto"
+
+2. DESCRIPTOGRAFIA:
+   - Cole o texto cifrado
+   - Use a matriz inversa correta
+   - Clique em "Descriptografar Texto"
+
+EXEMPLO PRÁTICO:
+
+Texto: MATEMATICA
+Matriz: [3 3]
+        [2 5]
+
+Resultado: PEWMPEIGLK
+
+DESENVOLVIDO POR:
+Adrian A. (Programador Principal)
+Julya B., Abrahan G.
+
+PROFESSOR: Lenin
+            `;
+            
+            const blob = new Blob([conteudo], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'guia-cifra-de-hill.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+            fecharModal();
+        }
+
+        function baixarExemplos() {
+            const exemplos = `
+EXEMPLOS PRÁTICOS - CIFRA DE HILL
+
+EXEMPLO 1:
+Texto: CRIPTOGRAFIA
+Matriz: [3 3]
+        [2 5]
+Resultado: UIXTZUMXKFC
+
+EXEMPLO 2:
+Texto: SEGURANCA
+Matriz: [5 8]
+        [17 3]
+Resultado: WIQGYBQOM
+
+EXEMPLO 3:
+Texto: MATRIZ
+Matriz: [7 8]
+        [11 11]
+Resultado: ZNFWML
+
+PARA DESCRIPTOGRAFAR, USE AS MATRIZES INVERSAS CORRESPONDENTES.
+
+DICA: Sempre verifique se o determinante da matriz tem inverso módulo 26.
+            `;
+            
+            const blob = new Blob([exemplos], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'exemplos-cifra-de-hill.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+            fecharModal();
+        }
+
+        function imprimirPagina() {
+            window.print();
+        }
+
+        function compartilharSistema() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Sistema Cifra de Hill',
+                    text: 'Confira este sistema completo de criptografia usando a Cifra de Hill!',
+                    url: window.location.href
+                });
+            } else {
+                // Fallback para copiar URL
+                navigator.clipboard.writeText(window.location.href).then(() => {
+                    alert('Link copiado para a área de transferência!');
+                });
+            }
+        }
+
+        // Funções de demonstração
+        function mostrarOperacoesMatriz() {
+            alert('Funcionalidade de operações com matrizes em desenvolvimento!');
+        }
+
+        function mostrarDeterminante() {
+            alert('Funcionalidade de cálculo de determinante em desenvolvimento!');
+        }
+
+        function mostrarMod26() {
+            alert('Funcionalidade de módulo 26 em desenvolvimento!');
+        }
+
+        // Fechar modal ao clicar fora
+        window.onclick = function(event) {
+            const modal = document.getElementById('modal-download');
+            if (event.target === modal) {
+                fecharModal();
+            }
+        }
+
+        // Inicialização
+        window.onload = function() {
+            // Já inicia com exemplos
+            criptografarTexto();
+            descriptografarTexto();
+            
+            // Detectar dispositivo móvel
+            if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
+                document.body.classList.add('mobile');
+            }
+        };
+    </script>
+</body>
+</html>
